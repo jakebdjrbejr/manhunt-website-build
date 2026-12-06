@@ -60,8 +60,17 @@ export default function App(){
   if(!email.trim()||password.length<8){setMessage('Enter an email and a password with at least 8 characters.');return}
   if(register&&!/^[A-Za-z0-9_]{3,20}$/.test(username.trim())){setMessage('Username must be 3–20 letters, numbers or underscores.');return}
   setBusy(true);setMessage('')
-  const r=register?await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:username.trim()}}}):await supabase.auth.signInWithPassword({email:email.trim(),password})
-  setBusy(false);setMessage(r.error?.message||(register?'Check your email to verify your account.':'Signed in.'))
+  try {
+   const r=register
+    ?await supabase.auth.signUp({email:email.trim(),password,options:{data:{username:username.trim()}}})
+    :await supabase.auth.signInWithPassword({email:email.trim(),password})
+   if(r.error) setMessage(r.error.message)
+   else setMessage(register?'Check your email to verify your account.':'Signed in.')
+  } catch(e) {
+   setMessage(e instanceof Error?e.message:'Could not contact the MANHUNT account service. Please try again.')
+  } finally {
+   setBusy(false)
+  }
  }
  async function joinGame(code:string){
   const clean=code.trim().toUpperCase()
