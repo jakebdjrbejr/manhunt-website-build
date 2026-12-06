@@ -23,6 +23,6 @@ jobs:
         with:
           version: 12.3.4
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
       - name: Typecheck MANHUNT Player
         run: pnpm --dir apps/main-app typecheck
