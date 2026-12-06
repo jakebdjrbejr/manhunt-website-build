@@ -1,0 +1,119 @@
+name: MANHUNT mobile installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Which MANHUNT app to build
+        required: true
+        type: choice
+        options:
+          - player
+          - dev
+          - both
+      platform:
+        description: Which platform to build
+        required: true
+        type: choice
+        options:
+          - android
+          - ios
+          - both
+
+permissions:
+  contents: read
+
+jobs:
+  build-player:
+    if: inputs.app == 'player' || inputs.app == 'both'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install EAS CLI
+        run: npm install --global eas-cli
+      - name: Check EAS configuration
+        working-directory: apps/main-app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add EXPO_TOKEN as a GitHub Actions secret before building."
+            exit 1
+          fi
+          node -e "const c=require('./app.json').expo; if (!c.extra?.eas?.projectId) { console.error('Missing extra.eas.projectId. Run eas init in apps/main-app and commit the generated project ID.'); process.exit(1); }"
+      - name: Build Player Android APK
+        if: inputs.platform == 'android' || inputs.platform == 'both'
+        working-directory: apps/main-app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas build --platform android --profile preview --non-interactive --wait
+          eas build:download --latest --platform android --path ../../MANHUNT-Player-Android.apk
+      - name: Build Player iOS app
+        if: inputs.platform == 'ios' || inputs.platform == 'both'
+        working-directory: apps/main-app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas build --platform ios --profile production --non-interactive --wait
+          eas build:download --latest --platform ios --path ../../MANHUNT-Player-iOS.ipa
+      - name: Upload Player installers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MANHUNT-Player-installers
+          path: |
+            MANHUNT-Player-Android.apk
+            MANHUNT-Player-iOS.ipa
+          if-no-files-found: ignore
+          retention-days: 14
+
+  build-dev:
+    if: inputs.app == 'dev' || inputs.app == 'both'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install EAS CLI
+        run: npm install --global eas-cli
+      - name: Check EAS configuration
+        working-directory: apps/dev-app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::error::Add EXPO_TOKEN as a GitHub Actions secret before building."
+            exit 1
+          fi
+          node -e "const c=require('./app.json').expo; if (!c.extra?.eas?.projectId) { console.error('Missing extra.eas.projectId. Run eas init in apps/dev-app and commit the generated project ID.'); process.exit(1); }"
+      - name: Build DEV Android APK
+        if: inputs.platform == 'android' || inputs.platform == 'both'
+        working-directory: apps/dev-app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas build --platform android --profile preview --non-interactive --wait
+          eas build:download --latest --platform android --path ../../MANHUNT-DEV-Android.apk
+      - name: Build DEV iOS app
+        if: inputs.platform == 'ios' || inputs.platform == 'both'
+        working-directory: apps/dev-app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          eas build --platform ios --profile production --non-interactive --wait
+          eas build:download --latest --platform ios --path ../../MANHUNT-DEV-iOS.ipa
+      - name: Upload DEV installers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MANHUNT-DEV-installers
+          path: |
+            MANHUNT-DEV-Android.apk
+            MANHUNT-DEV-iOS.ipa
+          if-no-files-found: ignore
+          retention-days: 14
