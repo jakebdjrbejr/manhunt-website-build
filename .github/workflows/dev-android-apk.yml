@@ -37,13 +37,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Build installable DEV debug APK
+      - name: Build standalone DEV release APK with bundled JavaScript
         working-directory: apps/dev-app/android
-        run: ./gradlew assembleDebug
+        run: ./gradlew assembleRelease
       - name: Upload MANHUNT DEV APK
         uses: actions/upload-artifact@v4
         with:
           name: MANHUNT-DEV-Android-APK
-          path: apps/dev-app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: apps/dev-app/android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
