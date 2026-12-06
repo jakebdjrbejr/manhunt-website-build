@@ -24,6 +24,19 @@ const DEFAULT_RULES = `1. Stay inside the play-area boundary at all times.
 5. Anyone can use Emergency Stop if something feels wrong.`
 
 const DURATIONS = [10, 15, 20, 30, 45, 60, 90, 120]
+const MINI_GAMES = [
+  { id: 'hide_seek', name: 'Hide & Seek', detail: 'A quick virtual seeker round' },
+  { id: 'quick_quiz', name: 'Quick Quiz', detail: 'Timed trivia questions' },
+  { id: 'memory_match', name: 'Memory Match', detail: 'Remember and match patterns' },
+  { id: 'code_breaker', name: 'Code Breaker', detail: 'Solve short in-app puzzles' },
+  { id: 'scavenger_clues', name: 'Scavenger Clues', detail: 'Complete safe digital clue prompts' },
+]
+const ABILITIES = [
+  { id: 'blackout', name: 'Blackout' },
+  { id: 'clone', name: 'Clone' },
+  { id: 'scanner', name: 'Scanner' },
+  { id: 'shield', name: 'Shield' },
+]
 
 type Errors = Partial<Record<'name' | 'description' | 'minPlayers' | 'maxPlayers' | 'hunterCount' | 'rules', string>>
 
@@ -55,6 +68,9 @@ export function CreateGameForm() {
   const [isPublic, setIsPublic] = useState(true)
   const [rules, setRules] = useState(DEFAULT_RULES)
   const [area, setArea] = useState<PlayArea>(DEFAULT_AREA)
+  const [miniGames, setMiniGames] = useState<string[]>(MINI_GAMES.map((g) => g.id))
+  const [abilities, setAbilities] = useState<string[]>(ABILITIES.map((a) => a.id))
+  const [gameNotifications, setGameNotifications] = useState(true)
   const [errors, setErrors] = useState<Errors>({})
   const [submitting, setSubmitting] = useState(false)
   const [created, setCreated] = useState<{ id: string; code: string } | null>(null)
@@ -98,6 +114,7 @@ export function CreateGameForm() {
         lng: area.lng,
         radiusM: area.radiusM,
       })
+      await gameApi.saveFeatureSettings(result.id, { miniGames, abilities, notifications: gameNotifications })
       setCreated(result)
       toast.success('Game created and saved')
     } catch (err) {
@@ -181,6 +198,39 @@ export function CreateGameForm() {
                 </div>
               </div>
               <Switch id="public" checked={isPublic} onCheckedChange={setIsPublic} />
+            </div>
+          </section>
+
+          <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 sm:p-6">
+            <div>
+              <h2 className="text-lg font-semibold">Mini-games & abilities</h2>
+              <p className="mt-1 text-xs text-muted-foreground">Choose the optional digital challenges and virtual-only abilities available in this game.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {MINI_GAMES.map((item) => (
+                <label key={item.id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-3">
+                  <input type="checkbox" className="mt-1 accent-[var(--primary)]" checked={miniGames.includes(item.id)}
+                    onChange={(e) => setMiniGames((current) => e.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} />
+                  <span><span className="block text-sm font-medium">{item.name}</span><span className="text-xs text-muted-foreground">{item.detail}</span></span>
+                </label>
+              ))}
+            </div>
+            <div className="flex flex-col gap-2">
+              <h3 className="text-sm font-semibold">Virtual abilities</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {ABILITIES.map((item) => (
+                  <label key={item.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border p-3 text-sm">
+                    <input type="checkbox" className="accent-[var(--primary)]" checked={abilities.includes(item.id)}
+                      onChange={(e) => setAbilities((current) => e.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} />
+                    {item.name}
+                  </label>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">Blackout and Clone affect virtual mini-game avatars only, never real-world location sharing.</p>
+            </div>
+            <div className="flex items-center justify-between rounded-xl border border-border p-3">
+              <div><p className="text-sm font-medium">Game notifications</p><p className="text-xs text-muted-foreground">Catch confirmations and game updates</p></div>
+              <Switch checked={gameNotifications} onCheckedChange={setGameNotifications} aria-label="Enable game notifications" />
             </div>
           </section>
 
