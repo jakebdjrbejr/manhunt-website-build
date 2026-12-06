@@ -93,6 +93,14 @@ export const gameApi = {
   start: (gameId: string) => rpc('start_game', { p_game: gameId }),
   end: (gameId: string, winner: 'hunters' | 'hiders' | null) => rpc('end_game', { p_game: gameId, p_winner: winner }),
   emergencyStop: (gameId: string, reason: string) => rpc('emergency_stop', { p_game: gameId, p_reason: reason }),
+  saveFeatureSettings: (gameId: string, settings: { miniGames: string[]; abilities: string[]; notifications: boolean }) =>
+    rpc('save_game_feature_settings', { p_game: gameId, p_settings: settings }),
+  issueCatchCode: (gameId: string, hiderId: string) =>
+    rpc<string>('issue_catch_code', { p_game: gameId, p_hider: hiderId }),
+  confirmCatchCode: (gameId: string, code: string) =>
+    rpc('confirm_catch_code', { p_game: gameId, p_code: code }),
+  getDevConfig: () => rpc<Record<string, unknown>>('get_dev_game_config', {}),
+  saveDevConfig: (config: Record<string, unknown>) => rpc<Record<string, unknown>>('save_dev_game_config', { p_config: config }),
   checkTimer: (gameId: string) => rpc<string>('check_game_timer', { p_game: gameId }),
   reportCatch: (gameId: string, hiderId: string) => rpc<string>('report_catch', { p_game: gameId, p_hider: hiderId }),
   respondCatch: (catchId: string, confirm: boolean, reason: string) =>
