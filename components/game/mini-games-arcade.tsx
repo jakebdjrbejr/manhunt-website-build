@@ -1,7 +1,7 @@
 'use client'
 
-import { useMemo, useState } from 'react'
-import { Brain, CheckCircle2, Clock3, Gamepad2, KeyRound, RotateCcw, Search, Sparkles, Trophy } from 'lucide-react'
+import { useState } from 'react'
+import { Brain, CheckCircle2, Gamepad2, KeyRound, RotateCcw, Search, Sparkles, Trophy } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 type Mode = 'hide_seek' | 'quick_quiz' | 'memory_match' | 'code_breaker' | 'scavenger_clues'
@@ -44,7 +44,7 @@ export function MiniGamesArcade() {
   const [memoryInput, setMemoryInput] = useState<string[]>([])
   const [memoryShow, setMemoryShow] = useState(false)
 
-  const finished = started && ((mode === 'quick_quiz' || mode === 'scavenger_clues') && step >= 5)
+  const finished = started && (((mode === 'quick_quiz' || mode === 'scavenger_clues') && step >= 5) || (mode === 'memory_match' && step > 0) || (mode === 'code_breaker' && score > 0) || (mode === 'hide_seek' && seekGuess !== null))
   const reset = (next: Mode = mode) => {
     setMode(next); setStarted(false); setScore(0); setStep(0); setMessage('')
     setChoice(null); setHideSpot(null); setSeekGuess(null); setGuess('')
@@ -70,7 +70,6 @@ export function MiniGamesArcade() {
     if (guess === code) { setScore(1); setMessage('Code cracked! You win!') }
     else setMessage(guess.split('').filter((d, i) => code[i] === d).length + ' digits are in the correct position. Try again.')
   }
-  const complete = (mode === 'code_breaker' && score > 0) || (mode === 'hide_seek' && seekGuess !== null) || finished
 
   return (
     <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
@@ -122,7 +121,7 @@ export function MiniGamesArcade() {
             {mode === 'memory_match' && <div className="space-y-5">
               <h3 className="text-xl font-bold">Remember this sequence</h3><p className="text-sm text-muted-foreground">Study the four symbols, then enter them in the same order.</p>
               <div className="flex justify-center gap-3 rounded-xl bg-muted p-6 text-4xl">{sequence.map((s, i) => <span key={i}>{s}</span>)}</div>
-              <div className="grid grid-cols-4 gap-2">{sequence.map((s, i) => <Button key={i} variant="outline" onClick={() => { const next = [...memoryInput, s]; setMemoryInput(next); if (next.length === sequence.length) { const ok = next.every((v, j) => v === sequence[j]); setScore(ok ? 1 : 0); setMessage(ok ? 'Perfect memory! You got the sequence.' : 'Not quite. Reset and try again.') } }}>{s}</Button>)}</div>
+              <div className="grid grid-cols-4 gap-2">{sequence.map((s, i) => <Button key={i} variant="outline" disabled={step > 0} onClick={() => { const next = [...memoryInput, s]; setMemoryInput(next); if (next.length === sequence.length) { const ok = next.every((v, j) => v === sequence[j]); setScore(ok ? 1 : 0); setMessage(ok ? 'Perfect memory! You got the sequence.' : 'Not quite. Reset and try again.'); setStep(1) } }}>{s}</Button>)}</div>
               <p className="text-sm text-muted-foreground">Your answer: {memoryInput.join(' ') || '—'}</p>{message && <p className="font-semibold">{message}</p>}
             </div>}
 
