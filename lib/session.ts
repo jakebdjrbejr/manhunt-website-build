@@ -15,7 +15,7 @@ export async function getSession(): Promise<{ userId: string; email: string | nu
   if (!user) return null
   const { data: profile } = await supabase
     .from('profiles')
-    .select('id, username, avatar_url, bio, games_played, wins, losses, catches, is_banned, created_at')
+    .select('id, username, avatar_url, bio, games_played, wins, losses, catches, tokens, is_banned, created_at')
     .eq('id', user.id)
     .maybeSingle()
   return { userId: user.id, email: user.email ?? null, profile: (profile as Profile) ?? null }

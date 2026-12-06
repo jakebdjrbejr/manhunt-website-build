@@ -37,7 +37,7 @@ async function fetchNotifications() {
 }
 
 export function NotificationsBell() {
-  const { data, mutate } = useSWR('notifications', fetchNotifications)
+  const { data, mutate } = useSWR('notifications', fetchNotifications, { refreshInterval: 5000, revalidateOnFocus: true })
   const unread = data?.filter((n) => !n.is_read).length ?? 0
 
   useEffect(() => {

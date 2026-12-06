@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils'
 export const NAV_LINKS = [
   { href: '/', label: 'Home' },
   { href: '/play', label: 'Play' },
+  { href: '/mini-games', label: 'Mini-games' },
   { href: '/create', label: 'Create Game' },
   { href: '/join', label: 'Join Game' },
   { href: '/leaderboards', label: 'Leaderboards' },
@@ -94,6 +95,11 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                     <User /> Profile
                   </DropdownMenuItem>
                   {user.isAdmin && (
+                    <DropdownMenuItem render={<Link href="/dev" />}>
+                      <Shield /> DEV controls
+                    </DropdownMenuItem>
+                  )}
+                  {user.isAdmin && (
                     <DropdownMenuItem render={<Link href="/admin" />}>
                       <Shield /> Admin dashboard
                     </DropdownMenuItem>
@@ -145,6 +151,9 @@ export function SiteHeader({ user }: { user: HeaderUser | null }) {
                     {link.label}
                   </Link>
                 ))}
+                {user?.isAdmin && (
+                  <Link href="/dev" onClick={() => setOpen(false)} className="rounded-lg px-3 py-3 text-base text-primary hover:bg-muted">DEV controls</Link>
+                )}
                 {user?.isAdmin && (
                   <Link
                     href="/admin"
