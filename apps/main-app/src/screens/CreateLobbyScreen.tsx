@@ -31,7 +31,7 @@ export default function CreateLobbyScreen({ onCancel, onCreated }: Props) {
   async function submit() {
     const min = Number(minPlayers), max = Number(maxPlayers), hunterCount = Number(hunters)
     const minutes = Number(duration), lat = Number(latitude), lng = Number(longitude), radiusMetres = Number(radius)
-    if (name.trim().length < 3) return setError('Lobby name must be at least 3 characters.')
+    if (name.trim().length < 3) return setError('Game name must be at least 3 characters.')
     if (!latitude.trim() || !longitude.trim() || !Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180)
       return setError('Enter approximate coordinates for the supervised public venue. Never use a home or private address.')
     if (![min, max, hunterCount, minutes, radiusMetres].every(Number.isInteger) || min < 2 || max < min || max > 50 || hunterCount < 1 || hunterCount >= min)
@@ -56,10 +56,10 @@ export default function CreateLobbyScreen({ onCancel, onCreated }: Props) {
   }
 
   return <View style={{ backgroundColor: '#141814', borderColor: '#293126', borderWidth: 1, borderRadius: 20, padding: 19, gap: 11, marginBottom: 13 }}>
-    <Text style={{ color: green, fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>NEW PRIVATE LOBBY</Text>
+    <Text style={{ color: green, fontSize: 10, fontWeight: '900', letterSpacing: 2 }}>NEW PRIVATE GAME</Text>
     <Text style={{ color: '#f6f8f3', fontSize: 25, fontWeight: '900' }}>Create a game</Text>
     <Text style={{ color: '#a4ada0', fontSize: 13, lineHeight: 20 }}>Choose a supervised public venue. Use only its approximate centre — never your home, a private address or your live location. MANHUNT does not show live player positions.</Text>
-    {input(name, setName, 'Lobby name (3–60 characters)', false, 60)}
+    {input(name, setName, 'Game name (3–60 characters)', false, 60)}
     {input(description, setDescription, 'Description (optional)', false, 500)}
     {input(minPlayers, setMinPlayers, 'Minimum players', true, 2)}
     {input(maxPlayers, setMaxPlayers, 'Maximum players', true, 2)}
@@ -71,7 +71,7 @@ export default function CreateLobbyScreen({ onCancel, onCreated }: Props) {
     {input(radius, setRadius, 'Play-area radius in metres (50–5000)', true, 4)}
     {!!error && <Text style={{ color: '#ffd6a0', fontSize: 12, lineHeight: 18 }}>{error}</Text>}
     <TouchableOpacity onPress={submit} disabled={busy} style={[button, busy && { opacity: 0.6 }]}>
-      {busy ? <ActivityIndicator color="#10130b" /> : <Text style={{ color: '#10130b', fontWeight: '900', letterSpacing: 1 }}>CREATE PRIVATE LOBBY</Text>}
+      {busy ? <ActivityIndicator color="#10130b" /> : <Text style={{ color: '#10130b', fontWeight: '900', letterSpacing: 1 }}>CREATE PRIVATE GAME</Text>}
     </TouchableOpacity>
     <TouchableOpacity onPress={onCancel} disabled={busy} style={secondary}>
       <Text style={{ color: '#e6ecdf', fontWeight: '900', letterSpacing: 1 }}>CANCEL</Text>
