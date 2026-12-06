@@ -222,38 +222,35 @@ declare
   v_config jsonb;
   v_completed integer := 15;
   v_won integer := 50;
-  r record;
+  v_entry uuid;
 begin
-  if old.status <> 'active' or new.status <> 'ended' then return new; end if;
   select config into v_config from public.dev_game_config where id = true;
   v_completed := coalesce((v_config #>> '{rewards,gameCompleted}')::integer, 15);
   v_won := coalesce((v_config #>> '{rewards,gameWon}')::integer, 50);
 
-  for r in select user_id, outcome from public.game_results where game_id = new.id loop
-    insert into public.token_ledger(user_id, game_id, amount, reason)
-    values (r.user_id, new.id, v_completed, 'game_completed')
-    on conflict do nothing;
-    if r.outcome = 'win' then
-      insert into public.token_ledger(user_id, game_id, amount, reason)
-      values (r.user_id, new.id, v_won, 'game_won')
-      on conflict do nothing;
-    end if;
-  end loop;
+  insert into public.token_ledger(user_id, game_id, amount, reason)
+  values (new.user_id, new.game_id, v_completed, 'game_completed')
+  on conflict do nothing returning id into v_entry;
+  if v_entry is not null then
+    update public.profiles set tokens = tokens + v_completed where id = new.user_id;
+  end if;
 
-  update public.profiles p set tokens = p.tokens + rewards.total
-    from (
-      select user_id, sum(amount)::integer as total
-      from public.token_ledger
-      where game_id = new.id and reason in ('game_completed','game_won')
-      group by user_id
-    ) rewards
-   where p.id = rewards.user_id;
+  if new.outcome = 'win' then
+    v_entry := null;
+    insert into public.token_ledger(user_id, game_id, amount, reason)
+    values (new.user_id, new.game_id, v_won, 'game_won')
+    on conflict do nothing returning id into v_entry;
+    if v_entry is not null then
+      update public.profiles set tokens = tokens + v_won where id = new.user_id;
+    end if;
+  end if;
   return new;
 end;
 $$;
 
 drop trigger if exists games_award_tokens on public.games;
-create trigger games_award_tokens after update of status on public.games
+drop trigger if exists game_results_award_tokens on public.game_results;
+create trigger game_results_award_tokens after insert on public.game_results
   for each row execute function public.award_game_tokens();
 
 revoke execute on function public.is_dev_admin() from public, anon, authenticated;
