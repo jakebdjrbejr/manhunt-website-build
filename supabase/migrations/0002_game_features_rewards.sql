@@ -205,12 +205,14 @@ begin
    where id = v_catch.hunter_id
      and exists (select 1 from public.token_ledger where catch_id = v_catch.id and user_id = v_catch.hunter_id);
 
-  for r in select user_id from public.game_members where game_id = p_game and status in ('active','caught') loop
-    perform public.notify(r.user_id, 'player_caught', 'Player caught!',
-      (select username from public.profiles where id = v_catch.hider_id) || ' has been caught by ' ||
-      (select username from public.profiles where id = v_catch.hunter_id) || '.', '/game/' ||
-      (select code from public.games where id = p_game));
-  end loop;
+  if coalesce((select (feature_settings ->> 'notifications')::boolean from public.games where id = p_game), true) then
+    for r in select user_id from public.game_members where game_id = p_game and status in ('active','caught') loop
+      perform public.notify(r.user_id, 'player_caught', 'Player caught!',
+        (select username from public.profiles where id = v_catch.hider_id) || ' has been caught by ' ||
+        (select username from public.profiles where id = v_catch.hunter_id) || '.', '/game/' ||
+        (select code from public.games where id = p_game));
+    end loop;
+  end if;
 
   perform public.check_win_conditions(p_game);
 end;
