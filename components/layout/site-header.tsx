@@ -25,7 +25,6 @@ export const NAV_LINKS = [
   { href: '/play', label: 'Play' },
   { href: '/mini-games', label: 'Mini-games' },
   { href: '/create', label: 'Create Game' },
-  { href: '/join', label: 'Join Game' },
   { href: '/leaderboards', label: 'Leaderboards' },
   { href: '/how-to-play', label: 'How to Play' },
   { href: '/announcements', label: 'Announcements' },
