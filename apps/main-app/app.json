@@ -3,7 +3,7 @@
     "name": "MANHUNT",
     "slug": "manhunt-player",
     "scheme": "manhuntplayer",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -11,7 +11,13 @@
       "package": "com.manhunt.player"
     },
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      ["expo-location", {
+        "locationWhenInUsePermission": "Allow MANHUNT to use your location during an active game for play-area safety checks."
+      }],
+      ["expo-notifications", {
+        "color": "#b7ff35"
+      }]
     ]
   }
 }
