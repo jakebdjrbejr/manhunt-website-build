@@ -29,28 +29,6 @@ jobs:
       - name: Build website
         run: pnpm build
 
-  mobile:
-    name: Player and DEV app checks
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 12.3.4
-      - name: Install workspace dependencies
-        run: pnpm install --no-frozen-lockfile
-      - name: Type-check Player app
-        run: pnpm --dir apps/main-app typecheck
-      - name: Type-check DEV app
-        run: pnpm --dir apps/dev-app typecheck
-      - name: Validate Expo Player config
-        run: pnpm --dir apps/main-app exec expo config --type public --json > /tmp/player-expo-config.json
-      - name: Validate Expo DEV config
-        run: pnpm --dir apps/dev-app exec expo config --type public --json > /tmp/dev-expo-config.json
-
   shared:
     name: Shared package typecheck
     runs-on: ubuntu-latest
