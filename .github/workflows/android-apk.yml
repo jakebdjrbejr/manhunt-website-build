@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - build/platform-foundation
+      - fix/platform-ci-and-validation
     paths:
       - 'apps/main-app/**'
       - 'pnpm-lock.yaml'
