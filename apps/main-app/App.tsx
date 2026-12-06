@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './src/lib/supabase'
+import CreateLobbyScreen from './src/screens/CreateLobbyScreen'
 
 type Game = { id:string; code:string; name:string; description:string; host_id:string; min_players:number; max_players:number; hunter_count:number; duration_minutes:number; status:string; player_count:number; created_at:string; ends_at:string|null }
 type Member = { user_id:string; role:string; is_ready:boolean; status:string; profiles?:{username:string}|{username:string}[]|null }
@@ -18,6 +19,7 @@ export default function App(){
  const [games,setGames]=useState<Game[]>([]); const [announcements,setAnnouncements]=useState<Announcement[]>([])
  const [currentGame,setCurrentGame]=useState<Game|null>(null); const [members,setMembers]=useState<Member[]>([])
  const [joinCode,setJoinCode]=useState(''); const [loading,setLoading]=useState(false)
+ const [showCreate,setShowCreate]=useState(false)
  const [profile,setProfile]=useState<any>(null)
  const [remainingSeconds,setRemainingSeconds]=useState(0)
 
