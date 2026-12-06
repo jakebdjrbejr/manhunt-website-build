@@ -50,10 +50,10 @@ begin
   if p_ability not in ('blackout','clone','scanner','shield') then
     raise exception 'Unknown ability.';
   end if;
-  select value into v_ability
+  select item.value into v_ability
     from public.dev_game_config c,
-         jsonb_array_elements(c.config -> 'abilities') as value
-   where c.id = true and value ->> 'id' = p_ability;
+         jsonb_array_elements(c.config -> 'abilities') as item(value)
+   where c.id = true and item.value ->> 'id' = p_ability;
   if v_ability is null or not coalesce((v_ability ->> 'enabled')::boolean, false) then
     raise exception 'This ability is not currently available.';
   end if;
