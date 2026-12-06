@@ -179,6 +179,7 @@ declare
   v_config jsonb;
   r record;
   v_reward integer := 25;
+  v_reward_entry uuid;
 begin
   if char_length(v_code) <> 8 then raise exception 'Enter the 8-character catch code.'; end if;
 
@@ -200,10 +201,10 @@ begin
   v_reward := coalesce((v_config #>> '{rewards,confirmedCatch}')::integer, 25);
   insert into public.token_ledger(user_id, game_id, catch_id, amount, reason)
   values (v_catch.hunter_id, p_game, v_catch.id, v_reward, 'confirmed_catch')
-  on conflict do nothing;
-  update public.profiles set tokens = tokens + v_reward
-   where id = v_catch.hunter_id
-     and exists (select 1 from public.token_ledger where catch_id = v_catch.id and user_id = v_catch.hunter_id);
+  on conflict do nothing returning id into v_reward_entry;
+  if v_reward_entry is not null then
+    update public.profiles set tokens = tokens + v_reward where id = v_catch.hunter_id;
+  end if;
 
   if coalesce((select (feature_settings ->> 'notifications')::boolean from public.games where id = p_game), true) then
     for r in select user_id from public.game_members where game_id = p_game and status in ('active','caught') loop
