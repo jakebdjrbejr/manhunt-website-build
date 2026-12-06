@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native'
-import { supabase } from '../lib/supabase'
+import { manhuntApi } from '../lib/api'
 
 type Props = { onCancel: () => void; onCreated: (gameId: string) => Promise<void> }
 
@@ -40,7 +40,7 @@ export default function CreateLobbyScreen({ onCancel, onCreated }: Props) {
       return setError('Duration must be 5–240 minutes and radius 50–5000 metres.')
 
     setBusy(true); setError('')
-    const { data, error: rpcError } = await supabase.rpc('create_game', {
+    const data = await manhuntApi<{ id?: string }>('create_game', {
       p_name: name.trim(), p_description: description.trim(), p_min_players: min, p_max_players: max,
       p_hunter_count: hunterCount, p_duration_minutes: minutes, p_hunter_selection: 'random',
       p_is_public: false,
@@ -48,10 +48,10 @@ export default function CreateLobbyScreen({ onCancel, onCreated }: Props) {
       p_center_lat: lat, p_center_lng: lng, p_radius_m: radiusMetres,
     })
     setBusy(false)
-    if (rpcError) return setError(rpcError.message)
-    const id = (data as { id?: string } | null)?.id
+    const id = data?.id
     if (!id) return setError('The lobby was created, but its ID was not returned. Refresh your games.')
     await onCreated(id)
+    } catch (e) { setBusy(false); setError(e instanceof Error ? e.message : 'Could not create lobby.') }
   }
 
   return <View style={{ backgroundColor: '#141814', borderColor: '#293126', borderWidth: 1, borderRadius: 20, padding: 19, gap: 11, marginBottom: 13 }}>
