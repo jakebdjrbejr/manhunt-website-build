@@ -1,4 +1,4 @@
-name: MANHUNT Player Typecheck
+name: MANHUNT App Typechecks
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - build/platform-foundation
 
 jobs:
-  player-typecheck:
+  app-typechecks:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -26,3 +26,5 @@ jobs:
         run: pnpm install --no-frozen-lockfile
       - name: Typecheck MANHUNT Player
         run: pnpm --dir apps/main-app typecheck
+      - name: Typecheck MANHUNT DEV
+        run: pnpm --dir apps/dev-app typecheck
