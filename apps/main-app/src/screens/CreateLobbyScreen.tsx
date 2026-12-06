@@ -40,6 +40,7 @@ export default function CreateLobbyScreen({ onCancel, onCreated }: Props) {
       return setError('Duration must be 5–240 minutes and radius 50–5000 metres.')
 
     setBusy(true); setError('')
+    try {
     const data = await manhuntApi<{ id?: string }>('create_game', {
       p_name: name.trim(), p_description: description.trim(), p_min_players: min, p_max_players: max,
       p_hunter_count: hunterCount, p_duration_minutes: minutes, p_hunter_selection: 'random',
