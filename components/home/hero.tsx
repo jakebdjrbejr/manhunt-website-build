@@ -35,7 +35,7 @@ export function Hero() {
             className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium tracking-widest text-primary uppercase"
           >
             <span className="size-1.5 animate-pulse rounded-full bg-primary" />
-            Real world. Real players.
+            Team up. Solve clues. Play safely.
           </motion.span>
           <motion.h1
             custom={1}
@@ -53,10 +53,10 @@ export function Hero() {
             animate="show"
             className="max-w-xl text-lg leading-relaxed text-pretty text-muted-foreground"
           >
-            Draw a play area on a live map, share a six-character code and split your crew into{' '}
-            <span className="font-semibold text-hunter">Hunters</span> and{' '}
-            <span className="font-semibold text-primary">Hiders</span>. The clock runs, catches are confirmed digitally,
-            and nobody&apos;s location is ever tracked.
+            Create a private clue challenge, share a six-character code and split your group into{' '}
+            <span className="font-semibold text-hunter">Checkpoint teams</span> and{' '}
+            <span className="font-semibold text-primary">Clue teams</span>. Everyone stays with their own team in one agreed,
+            supervised public venue. No chasing, hiding, live location sharing or physical contact.
           </motion.p>
           <motion.div
             custom={3}
@@ -112,7 +112,7 @@ function RadarDisplay() {
       <span className="absolute top-[42%] left-[22%] size-2 rounded-full bg-primary shadow-[0_0_12px_var(--primary)]" />
       <div className="absolute inset-[46%] rounded-full bg-primary" />
       <div className="absolute bottom-6 left-1/2 -translate-x-1/2 rounded-full border border-border bg-background/80 px-3 py-1 font-mono text-xs text-muted-foreground">
-        ZONE · 400 m
+        TEAM CLUE MODE
       </div>
     </div>
   )
