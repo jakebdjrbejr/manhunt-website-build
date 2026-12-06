@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - build/platform-foundation
+      - fix/platform-ci-and-validation
     paths:
       - 'apps/main-app/**'
       - 'pnpm-lock.yaml'
@@ -37,9 +38,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Inspect generated Android Gradle configuration
+        run: sed -n '1,45p' apps/main-app/android/app/build.gradle
       - name: Build standalone release APK with bundled JavaScript
         working-directory: apps/main-app/android
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleRelease --stacktrace
       - name: Upload MANHUNT APK
         uses: actions/upload-artifact@v4
         with:

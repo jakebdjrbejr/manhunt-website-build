@@ -1,0 +1,46 @@
+name: Platform checks
+
+on:
+  pull_request:
+    branches: [main, build/platform-foundation]
+  push:
+    branches: [main, build/platform-foundation, "fix/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  website:
+    name: Website typecheck and production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+      - name: Install workspace dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Type-check website
+        run: pnpm exec tsc --noEmit
+      - name: Build website
+        run: pnpm build
+
+  shared:
+    name: Shared package typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+      - name: Install workspace dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Type-check shared package
+        run: pnpm exec tsc --noEmit -p packages/shared/tsconfig.json

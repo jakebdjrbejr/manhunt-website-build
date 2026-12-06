@@ -21,17 +21,17 @@ import { timeAgo } from '@/lib/format'
 import type { Announcement } from '@/lib/types'
 
 const STEPS = [
-  { title: 'Draw the zone', body: 'The host searches a park or neighbourhood and sets a circular boundary on the live map.', icon: Map },
-  { title: 'Share the code', body: 'Friends join with a six-character code or find your public lobby in the browser.', icon: Users },
-  { title: 'Get your role', body: 'Hunters are picked at random or by the host. Everyone else hides when the timer starts.', icon: UserCheck },
-  { title: 'Hunt and report', body: 'Hunters report catches digitally. Hiders confirm or dispute. The host settles disputes.', icon: Radio },
+  { title: 'Choose a venue', body: 'Agree on one supervised public venue. Keep the activity stationary and do not share anyone’s location.', icon: Map },
+  { title: 'Share the code', body: 'Invite people you know with a private six-character lobby code.', icon: Users },
+  { title: 'Join a team', body: 'Players join a clue team or checkpoint team and stay together throughout the activity.', icon: UserCheck },
+  { title: 'Solve and score', body: 'Teams solve stationary clues and submit answers. There is no chasing, tagging or approaching other teams.', icon: Radio },
 ]
 
 const FEATURES = [
-  { title: 'Live play-area map', body: 'Real streets via MapLibre and OpenFreeMap. Pan, zoom and resize your boundary.', icon: Map },
+  { title: 'Private team lobbies', body: 'Invite known participants with a private code. No live map or player tracking.', icon: Map },
   { title: 'Realtime lobbies', body: 'Ready-ups, joins and kicks sync instantly for every player in the lobby.', icon: BellRing },
   { title: 'Server-side timer', body: 'The countdown is anchored to the server so every device ends the round together.', icon: AlarmClock },
-  { title: 'Digital catches', body: 'Report, confirm, dispute and resolve. No tagging or contact is ever needed.', icon: Handshake },
+  { title: 'Digital clue answers', body: 'Submit answers and keep score without approaching or touching other players.', icon: Handshake },
   { title: 'Ranked leaderboards', body: 'Wins, games played, win rate and catches roll up into global rankings.', icon: Trophy },
   { title: 'Emergency stop', body: 'Any player can end the game instantly if something feels unsafe.', icon: OctagonX },
 ]
@@ -39,7 +39,7 @@ const FEATURES = [
 export function HowItWorks() {
   return (
     <section className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-20 md:px-6">
-      <SectionHeading eyebrow="How it works" title="From zero to hunt in under a minute" />
+      <SectionHeading eyebrow="How it works" title="Set up a team challenge in minutes" />
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map((s, i) => (
           <Reveal key={s.title} delay={i * 0.08} as="li">
@@ -64,7 +64,7 @@ export function Features() {
   return (
     <section className="border-y border-border bg-card/30">
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-20 md:px-6">
-        <SectionHeading eyebrow="Platform" title="Built like a real game, played in the real world" />
+        <SectionHeading eyebrow="Platform" title="A simple, privacy-first team challenge" />
         <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f, i) => (
             <Reveal key={f.title} delay={i * 0.05}>
@@ -125,10 +125,10 @@ export function LatestAnnouncements({ items }: { items: Announcement[] }) {
 }
 
 const SAFETY = [
-  { icon: EyeOff, text: 'No live tracking. Only the agreed boundary is ever shown.' },
+  { icon: EyeOff, text: 'No live tracking, player maps or location sharing.' },
   { icon: Handshake, text: 'Catches are digital. Never grab, tackle, block or touch anyone.' },
   { icon: OctagonX, text: 'Any player can trigger an emergency stop at any time.' },
-  { icon: ShieldCheck, text: 'Play in public spaces, stay off roads and respect private property.' },
+  { icon: ShieldCheck, text: 'Stay together in one agreed supervised public venue; never use roads or private property.' },
 ]
 
 export function SafetyBlock() {
@@ -141,7 +141,7 @@ export function SafetyBlock() {
           </span>
           <h2 className="text-3xl font-bold">Safety is the first rule</h2>
           <p className="leading-relaxed text-muted-foreground">
-            MANHUNT organises the game. You stay in control of your own safety and privacy.
+            MANHUNT organises a stationary clue activity. Stay with your team, follow the venue rules and stop whenever anyone feels uncomfortable.
           </p>
           <Link href="/how-to-play#safety" className="text-sm font-medium text-primary hover:underline">
             Read the full safety guide

@@ -71,10 +71,15 @@ export default function App() {
   const signIn = async () => {
     if (!email.trim() || !password) { setMessage('Enter your administrator email and password.'); return }
     setLoading(true); setMessage('')
-    const {error} = await supabase.auth.signInWithPassword({email:email.trim(),password})
-    setLoading(false)
-    if (error) setMessage(error.message)
-    else { setPassword(''); setMessage('Signed in. Checking owner access…') }
+    try {
+      const {error} = await supabase.auth.signInWithPassword({email:email.trim(),password})
+      if (error) setMessage(error.message)
+      else { setPassword(''); setMessage('Signed in. Checking owner access…') }
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Could not contact the administrator sign-in service. Please try again.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   const signOut = async () => {
