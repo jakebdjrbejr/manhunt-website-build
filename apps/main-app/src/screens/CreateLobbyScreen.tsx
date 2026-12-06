@@ -45,7 +45,7 @@ export default function CreateLobbyScreen({ onCancel, onCreated }: Props) {
       p_name: name.trim(), p_description: description.trim(), p_min_players: min, p_max_players: max,
       p_hunter_count: hunterCount, p_duration_minutes: minutes, p_hunter_selection: 'random',
       p_is_public: false,
-      p_rules: 'Use only the agreed supervised public venue. No chasing, running, physical contact, roads or private property. Anyone can stop or leave at any time.',
+      p_rules: 'Use only the agreed supervised public venue. This is a stationary clue-and-checkpoint game: stay with your team, do not follow or approach other players, and never use roads or private property. Anyone can stop or leave at any time.',
       p_center_lat: lat, p_center_lng: lng, p_radius_m: radiusMetres,
     })
     setBusy(false)
@@ -63,7 +63,7 @@ export default function CreateLobbyScreen({ onCancel, onCreated }: Props) {
     {input(description, setDescription, 'Description (optional)', false, 500)}
     {input(minPlayers, setMinPlayers, 'Minimum players', true, 2)}
     {input(maxPlayers, setMaxPlayers, 'Maximum players', true, 2)}
-    {input(hunters, setHunters, 'Number of hunters', true, 2)}
+    {input(hunters, setHunters, 'Checkpoint team members', true, 2)}
     {input(duration, setDuration, 'Duration in minutes', true, 3)}
     <Text style={{ color: '#f4f7f0', fontWeight: '900', fontSize: 14 }}>SUPERVISED PUBLIC VENUE CENTRE</Text>
     {input(latitude, setLatitude, 'Approximate latitude', true, 16)}
