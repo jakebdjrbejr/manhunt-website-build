@@ -13,6 +13,7 @@ export interface Profile {
   wins: number
   losses: number
   catches: number
+  tokens: number
   is_banned?: boolean
   created_at: string
 }
