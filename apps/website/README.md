@@ -1,0 +1,1 @@
+MANHUNT website source currently remains at the repository root (app/, components/, lib/) to preserve the existing Vercel deployment. This directory reserves the target monorepo location. Move the website here only after updating and verifying Vercel's Root Directory and deployment settings.
