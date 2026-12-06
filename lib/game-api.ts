@@ -13,7 +13,7 @@ function unwrap<T>(res: { data: T | null; error: { message: string } | null }): 
   return res.data as T
 }
 
-export async function fetchGame(id: string): Promise<Game | null> {
+export async function fetchGameByCode(code: string): Promise<Game | null> {\n  const res = await createClient().from('games').select(GAME_COLUMNS).eq('code', code.toUpperCase()).maybeSingle()\n  return unwrap(res) as unknown as Game | null\n}\n\nexport async function fetchGame(id: string): Promise<Game | null> {
   const res = await createClient().from('games').select(GAME_COLUMNS).eq('id', id).maybeSingle()
   return unwrap(res) as unknown as Game | null
 }
