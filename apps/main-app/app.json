@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "MANHUNT",
+    "slug": "manhunt-player",
+    "scheme": "manhuntplayer",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.manhunt.player"
+    },
+    "plugins": [
+      "expo-secure-store"
+    ]
+  }
+}
