@@ -50,9 +50,9 @@ export default function CreateLobbyScreen({ onCancel, onCreated }: Props) {
     })
     setBusy(false)
     const id = data?.id
-    if (!id) return setError('The lobby was created, but its ID was not returned. Refresh your games.')
+    if (!id) return setError('The game was created, but its ID was not returned. Refresh your games.')
     await onCreated(id)
-    } catch (e) { setBusy(false); setError(e instanceof Error ? e.message : 'Could not create lobby.') }
+    } catch (e) { setBusy(false); setError(e instanceof Error ? e.message : 'Could not create game.') }
   }
 
   return <View style={{ backgroundColor: '#141814', borderColor: '#293126', borderWidth: 1, borderRadius: 20, padding: 19, gap: 11, marginBottom: 13 }}>
