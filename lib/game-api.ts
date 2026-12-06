@@ -1,0 +1,107 @@
+'use client'
+
+import { createClient } from '@/lib/supabase/client'
+import type { Game, GameCatch, GameMember } from '@/lib/types'
+
+const GAME_COLUMNS =
+  'id, code, name, description, host_id, min_players, max_players, hunter_count, duration_minutes, hunter_selection, is_public, rules, center_lat, center_lng, radius_m, status, player_count, winner, end_reason, started_at, ends_at, ended_at, created_at, host:profiles(username, avatar_url)'
+
+export { GAME_COLUMNS }
+
+function unwrap<T>(res: { data: T | null; error: { message: string } | null }): T {
+  if (res.error) throw new Error(res.error.message)
+  return res.data as T
+}
+
+export async function fetchGame(id: string): Promise<Game | null> {
+  const res = await createClient().from('games').select(GAME_COLUMNS).eq('id', id).maybeSingle()
+  return unwrap(res) as unknown as Game | null
+}
+
+export async function fetchMembers(gameId: string): Promise<GameMember[]> {
+  const res = await createClient()
+    .from('game_members')
+    .select('game_id, user_id, role, is_ready, status, joined_at, profile:profiles(username, avatar_url)')
+    .eq('game_id', gameId)
+    .order('joined_at', { ascending: true })
+  return (unwrap(res) ?? []) as unknown as GameMember[]
+}
+
+export async function fetchCatches(gameId: string): Promise<GameCatch[]> {
+  const res = await createClient()
+    .from('game_catches')
+    .select('id, game_id, hunter_id, hider_id, status, dispute_reason, created_at, resolved_at')
+    .eq('game_id', gameId)
+    .order('created_at', { ascending: false })
+  return (unwrap(res) ?? []) as GameCatch[]
+}
+
+export async function fetchPublicLobbies(): Promise<Game[]> {
+  const res = await createClient()
+    .from('games')
+    .select(GAME_COLUMNS)
+    .eq('is_public', true)
+    .in('status', ['lobby', 'active'])
+    .order('created_at', { ascending: false })
+    .limit(30)
+  return (unwrap(res) ?? []) as unknown as Game[]
+}
+
+async function rpc<T = unknown>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await createClient().rpc(fn, args)
+  if (error) throw new Error(error.message)
+  return data as T
+}
+
+export interface CreateGameInput {
+  name: string
+  description: string
+  minPlayers: number
+  maxPlayers: number
+  hunterCount: number
+  durationMinutes: number
+  hunterSelection: 'random' | 'host_pick'
+  isPublic: boolean
+  rules: string
+  lat: number
+  lng: number
+  radiusM: number
+}
+
+export const gameApi = {
+  create: (i: CreateGameInput) =>
+    rpc<{ id: string; code: string }>('create_game', {
+      p_name: i.name,
+      p_description: i.description,
+      p_min_players: i.minPlayers,
+      p_max_players: i.maxPlayers,
+      p_hunter_count: i.hunterCount,
+      p_duration_minutes: i.durationMinutes,
+      p_hunter_selection: i.hunterSelection,
+      p_is_public: i.isPublic,
+      p_rules: i.rules,
+      p_center_lat: i.lat,
+      p_center_lng: i.lng,
+      p_radius_m: Math.round(i.radiusM),
+    }),
+  join: (code: string) => rpc<{ id: string; code: string }>('join_game', { p_code: code }),
+  leave: (gameId: string) => rpc('leave_game', { p_game: gameId }),
+  setReady: (gameId: string, ready: boolean) => rpc('set_ready', { p_game: gameId, p_ready: ready }),
+  kick: (gameId: string, userId: string) => rpc('kick_player', { p_game: gameId, p_user: userId }),
+  assignRole: (gameId: string, userId: string, role: 'hunter' | 'hider' | 'unassigned') =>
+    rpc('assign_role', { p_game: gameId, p_user: userId, p_role: role }),
+  start: (gameId: string) => rpc('start_game', { p_game: gameId }),
+  end: (gameId: string, winner: 'hunters' | 'hiders' | null) => rpc('end_game', { p_game: gameId, p_winner: winner }),
+  emergencyStop: (gameId: string, reason: string) => rpc('emergency_stop', { p_game: gameId, p_reason: reason }),
+  checkTimer: (gameId: string) => rpc<string>('check_game_timer', { p_game: gameId }),
+  reportCatch: (gameId: string, hiderId: string) => rpc<string>('report_catch', { p_game: gameId, p_hider: hiderId }),
+  respondCatch: (catchId: string, confirm: boolean, reason: string) =>
+    rpc('respond_catch', { p_catch: catchId, p_confirm: confirm, p_reason: reason }),
+  resolveCatch: (catchId: string, uphold: boolean) => rpc('resolve_catch', { p_catch: catchId, p_uphold: uphold }),
+  reportPlayer: async (reportedUserId: string, gameId: string | null, reason: string, details: string) => {
+    const { error } = await createClient()
+      .from('player_reports')
+      .insert({ reported_user_id: reportedUserId, game_id: gameId, reason, details })
+    if (error) throw new Error(error.message)
+  },
+}
