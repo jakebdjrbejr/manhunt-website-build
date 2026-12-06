@@ -13,11 +13,11 @@ const chakra = Chakra_Petch({ subsets: ['latin'], weight: ['500', '600', '700'],
 
 export const metadata: Metadata = {
   title: {
-    default: 'MANHUNT — The real-world multiplayer hunt',
+    default: 'MANHUNT — Team clue challenges',
     template: '%s · MANHUNT',
   },
   description:
-    'Create real-world Manhunt games, draw your play area on a live map, invite players with a code and hunt in real time. Safe, consent-first, no live tracking.',
+    'Create private, stationary team clue challenges with a simple lobby code, clear rules, privacy-first design and an easy stop option.',
   generator: 'v0.app',
 }
 
