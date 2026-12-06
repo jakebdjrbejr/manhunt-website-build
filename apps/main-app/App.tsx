@@ -9,7 +9,7 @@ type Game = { id:string; code:string; name:string; description:string; host_id:s
 type Member = { user_id:string; role:string; is_ready:boolean; status:string; profiles?:{username:string}|{username:string}[]|null }
 type Announcement = { id:string; title:string; body:string; category:string; created_at:string }
 
-const green='#b7ff35'
+const green='#d64ba7'
 const cardFields='id,code,name,description,host_id,min_players,max_players,hunter_count,duration_minutes,status,player_count,created_at,ends_at'
 
 export default function App(){
@@ -117,7 +117,7 @@ function LobbyRoom({game,members,userId,loading,onReady,onNotReady,onStart,onLea
  const panel={backgroundColor:'#17191f',borderColor:'#292c36',borderWidth:1,borderRadius:20,padding:17,flex:1,minHeight:118}
  const small={color:'#9296a5',fontSize:12}
  const heading={color:'#f7f7fb',fontSize:25,fontWeight:'900' as const}
- const action=(title:string,fn:()=>void,kind='primary')=><TouchableOpacity onPress={fn} disabled={loading||sharing} style={{backgroundColor:kind==='primary'?'#d64ba7':kind==='danger'?'#4a202b':'#22252e',borderColor:kind==='secondary'?'#3a3e49':'transparent',borderWidth:1,borderRadius:15,paddingVertical:16,paddingHorizontal:18,alignItems:'center',marginTop:9,opacity:loading?.6:1}}><Text style={{color:kind==='secondary'?'#f1eff7':'#fff',fontSize:14,fontWeight:'900',letterSpacing:.4}}>{title}</Text></TouchableOpacity>
+ const action=(title:string,fn:()=>void,kind='primary')=><TouchableOpacity onPress={fn} disabled={loading||sharing} style={{backgroundColor:kind==='primary'?'#d64ba7':kind==='danger'?'#4a202b':'#22252e',borderColor:kind==='secondary'?'#3a3e49':'transparent',borderWidth:1,borderRadius:15,paddingVertical:16,paddingHorizontal:18,alignItems:'center',marginTop:9,opacity:loading ? 0.6 : 1}}><Text style={{color:kind==='secondary'?'#f1eff7':'#fff',fontSize:14,fontWeight:'900',letterSpacing:.4}}>{title}</Text></TouchableOpacity>
  return <View style={{gap:15,marginBottom:18}}>
   <View style={{backgroundColor:'#17151f',borderColor:'#443047',borderWidth:1,borderRadius:27,padding:22,alignItems:'center',overflow:'hidden'}}>
    <Text style={{color:'#c5a6c5',fontSize:12,fontWeight:'800',letterSpacing:2}}>YOUR PRIVATE LOBBY</Text>
