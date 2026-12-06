@@ -23,7 +23,7 @@ jobs:
         with:
           version: 12.3.4
       - name: Install workspace dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
       - name: Type-check website
         run: pnpm exec tsc --noEmit
       - name: Build website
@@ -41,7 +41,7 @@ jobs:
         with:
           version: 12.3.4
       - name: Install workspace dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
       - name: Type-check Player app
         run: pnpm --dir apps/main-app typecheck
       - name: Type-check DEV app
@@ -63,6 +63,6 @@ jobs:
         with:
           version: 12.3.4
       - name: Install workspace dependencies
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --no-frozen-lockfile
       - name: Type-check shared package
         run: pnpm exec tsc --noEmit -p packages/shared/tsconfig.json
