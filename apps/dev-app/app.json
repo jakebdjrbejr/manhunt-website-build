@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "MANHUNT DEV",
+    "slug": "manhunt-dev",
+    "scheme": "manhuntdev",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.manhunt.dev"
+    }
+  }
+}
