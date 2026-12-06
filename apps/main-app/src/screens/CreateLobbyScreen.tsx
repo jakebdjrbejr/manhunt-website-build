@@ -4,7 +4,7 @@ import { manhuntApi } from '../lib/api'
 
 type Props = { onCancel: () => void; onCreated: (gameId: string) => Promise<void> }
 
-const green = '#b7ff35'
+const green = '#d64ba7'
 const field = { backgroundColor: '#0b0e0b', borderColor: '#343d30', borderWidth: 1, borderRadius: 11, padding: 14, color: '#fff', fontSize: 15 } as const
 const label = { color: '#a4ada0', fontSize: 12, marginBottom: 5 } as const
 const button = { backgroundColor: green, borderRadius: 11, padding: 15, alignItems: 'center' as const, marginTop: 8 }
