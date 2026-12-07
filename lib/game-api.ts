@@ -13,7 +13,12 @@ function unwrap<T>(res: { data: T | null; error: { message: string } | null }): 
   return res.data as T
 }
 
-export async function fetchGameByCode(code: string): Promise<Game | null> {\n  const res = await createClient().from('games').select(GAME_COLUMNS).eq('code', code.toUpperCase()).maybeSingle()\n  return unwrap(res) as unknown as Game | null\n}\n\nexport async function fetchGame(id: string): Promise<Game | null> {
+export async function fetchGameByCode(code: string): Promise<Game | null> {
+  const res = await createClient().from('games').select(GAME_COLUMNS).eq('code', code.toUpperCase()).maybeSingle()
+  return unwrap(res) as unknown as Game | null
+}
+
+export async function fetchGame(id: string): Promise<Game | null> {
   const res = await createClient().from('games').select(GAME_COLUMNS).eq('id', id).maybeSingle()
   return unwrap(res) as unknown as Game | null
 }
@@ -100,6 +105,9 @@ export const gameApi = {
   confirmCatchCode: (gameId: string, code: string) =>
     rpc('confirm_catch_code', { p_game: gameId, p_code: code }),
   getDevConfig: () => rpc<Record<string, unknown>>('get_dev_game_config', {}),
+  getPlayerConfig: () => rpc<{ abilities: { id: string; name: string; description: string; enabled: boolean; cost: number; cooldownSeconds: number }[] }>('get_player_game_config', {}),
+  purchaseAbility: (ability: string) => rpc<{ tokens: number; quantity: number }>('purchase_game_ability', { p_ability: ability }),
+  consumeAbility: (ability: string) => rpc<number>('consume_game_ability', { p_ability: ability }),
   saveDevConfig: (config: Record<string, unknown>) => rpc<Record<string, unknown>>('save_dev_game_config', { p_config: config }),
   checkTimer: (gameId: string) => rpc<string>('check_game_timer', { p_game: gameId }),
   reportCatch: (gameId: string, hiderId: string) => rpc<string>('report_catch', { p_game: gameId, p_hider: hiderId }),
