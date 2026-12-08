@@ -47,7 +47,14 @@ export interface Game {
   ends_at: string | null
   ended_at: string | null
   created_at: string
+  feature_settings?: GameFeatureSettings | null
   host?: PublicProfile | null
+}
+
+export interface GameFeatureSettings {
+  miniGames: string[]
+  abilities: string[]
+  notifications: boolean
 }
 
 export interface GameMember {

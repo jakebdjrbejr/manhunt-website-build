@@ -7,11 +7,13 @@ import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Clock3, Copy, LogOut, MapPinned, RefreshCw, ShieldAlert, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { CatchVerificationPanel } from '@/components/game/catch-verification-panel'
+import { ChallengePanel } from '@/components/game/challenge-panel'
 import { PlayAreaMap } from '@/components/map/play-area-map'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { createClient } from '@/lib/supabase/client'
 import { fetchGameByCode, fetchMembers, gameApi } from '@/lib/game-api'
+import { ABILITY_LABELS, MINI_GAME_LABELS, featureLabel } from '@/lib/features'
 import type { Game, GameMember, MemberRole } from '@/lib/types'
 
 export function GameLobby({ code }: { code: string }) {
@@ -79,6 +81,8 @@ export function GameLobby({ code }: { code: string }) {
   }, [game?.ends_at, now])
   const roleLabel = (member: GameMember) => member.role === 'hunter' ? 'Hunter' : member.role === 'hider' ? 'Hider' : 'Unassigned'
   const timeLabel = remaining === null ? null : `${Math.floor(remaining / 60).toString().padStart(2, '0')}:${(remaining % 60).toString().padStart(2, '0')}`
+  const miniGames = game?.feature_settings?.miniGames ?? []
+  const abilities = game?.feature_settings?.abilities ?? []
 
   if (isLoading) return <div className="mx-auto max-w-5xl px-4 py-16 text-sm text-muted-foreground">Loading game…</div>
   if (error || !game) return <div className="mx-auto max-w-3xl px-4 py-16"><div className="rounded-2xl border border-border p-6"><h2 className="text-xl font-semibold">Game not found</h2><p className="mt-2 text-sm text-muted-foreground">Check the six-character code or make sure you have joined this game.</p><Button className="mt-4" render={<Link href="/play" />}>Find a game</Button></div></div>
@@ -115,6 +119,24 @@ export function GameLobby({ code }: { code: string }) {
           </div>
         </section>
       </div>
+
+      <section className="rounded-2xl border border-border bg-card p-5">
+        <h2 className="font-semibold">Enabled for this game</h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Mini-games</p>
+            <p className="mt-1 text-sm">{miniGames.length ? miniGames.map((id) => featureLabel(MINI_GAME_LABELS, id)).join(', ') : 'None selected'}</p>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Virtual abilities</p>
+            <p className="mt-1 text-sm">{abilities.length ? abilities.map((id) => featureLabel(ABILITY_LABELS, id)).join(', ') : 'None selected'}</p>
+          </div>
+        </div>
+      </section>
+
+      {me && (game.status === 'lobby' || game.status === 'active') && (
+        <ChallengePanel gameId={game.id} isHost={isHost} miniGames={miniGames} abilities={abilities} />
+      )}
 
       {me && game.status === 'lobby' && <section className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_auto] sm:items-center">
         <div><h2 className="font-semibold">Ready check</h2><p className="mt-1 text-sm text-muted-foreground">{allReady ? 'Everyone is ready.' : `${active.filter(member => member.is_ready).length} of ${active.length} players ready.`} {isHost ? 'Start when the lobby meets the player and role requirements.' : 'Mark yourself ready when you are set.'}</p></div>
