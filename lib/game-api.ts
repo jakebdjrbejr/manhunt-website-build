@@ -15,7 +15,7 @@ export interface ChallengeRound {
 }
 
 const GAME_COLUMNS =
-  'id, code, name, description, host_id, min_players, max_players, hunter_count, duration_minutes, hunter_selection, is_public, rules, center_lat, center_lng, radius_m, status, player_count, winner, end_reason, started_at, ends_at, ended_at, created_at, feature_settings, host:profiles(username, avatar_url)'
+  'id, code, name, description, host_id, min_players, max_players, hunter_count, duration_minutes, hunter_selection, is_public, feature_settings, rules, center_lat, center_lng, radius_m, status, player_count, winner, end_reason, started_at, ends_at, ended_at, created_at, feature_settings, host:profiles(username, avatar_url)'
 
 export { GAME_COLUMNS }
 
