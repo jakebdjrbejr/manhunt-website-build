@@ -7,10 +7,6 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
-    "ios": {
-      "bundleIdentifier": "com.manhunt.dev",
-      "supportsTablet": true
-    },
     "android": {
       "package": "com.manhunt.dev"
     }
