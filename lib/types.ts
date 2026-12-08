@@ -35,6 +35,7 @@ export interface Game {
   duration_minutes: number
   hunter_selection: HunterSelection
   is_public: boolean
+  feature_settings?: { miniGames: string[]; abilities: string[]; notifications: boolean } | null
   rules: string
   center_lat: number
   center_lng: number
