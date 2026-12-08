@@ -16,6 +16,21 @@ import { fetchGameByCode, fetchMembers, gameApi } from '@/lib/game-api'
 import { ABILITY_LABELS, MINI_GAME_LABELS, featureLabel } from '@/lib/features'
 import type { Game, GameMember, MemberRole } from '@/lib/types'
 
+const MINI_GAME_NAMES: Record<string, string> = {
+  hide_seek: 'Hide & Seek',
+  quick_quiz: 'Quick Quiz',
+  memory_match: 'Memory Sequence',
+  code_breaker: 'Code Breaker',
+  scavenger_clues: 'Scavenger Clues',
+}
+
+const ABILITY_NAMES: Record<string, string> = {
+  blackout: 'Blackout',
+  clone: 'Clone',
+  scanner: 'Scanner',
+  shield: 'Shield',
+}
+
 export function GameLobby({ code }: { code: string }) {
   const router = useRouter()
   const { data: game, error, isLoading, mutate } = useSWR<Game | null>(['game-by-code', code], () => fetchGameByCode(code), { refreshInterval: 5000 })
@@ -137,6 +152,33 @@ export function GameLobby({ code }: { code: string }) {
       {me && (game.status === 'lobby' || game.status === 'active') && (
         <ChallengePanel gameId={game.id} isHost={isHost} miniGames={miniGames} abilities={abilities} />
       )}
+
+      <section className="grid gap-4 rounded-2xl border border-border bg-card p-5 sm:grid-cols-2">
+        <div>
+          <h2 className="font-semibold">Mini-games selected</h2>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(game.feature_settings?.miniGames ?? []).map(id => (
+              <Badge key={id} variant="secondary">{MINI_GAME_NAMES[id] ?? id.replaceAll('_', ' ')}</Badge>
+            ))}
+            {(game.feature_settings?.miniGames ?? []).length === 0 && <p className="text-sm text-muted-foreground">No mini-games selected for this game.</p>}
+          </div>
+        </div>
+        <div>
+          <h2 className="font-semibold">Abilities enabled</h2>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(game.feature_settings?.abilities ?? []).map(id => (
+              <Badge key={id} variant="outline">{ABILITY_NAMES[id] ?? id.replaceAll('_', ' ')}</Badge>
+            ))}
+            {(game.feature_settings?.abilities ?? []).length === 0 && <p className="text-sm text-muted-foreground">No abilities enabled for this game.</p>}
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Notifications {game.feature_settings?.notifications === false ? 'are off' : 'are on'} for this game.
+          </p>
+        </div>
+        <p className="text-xs text-muted-foreground sm:col-span-2">
+          These are the options chosen by the host. The mini-games arcade is currently practice-only; shared multiplayer scores and challenge progress are still to be implemented.
+        </p>
+      </section>
 
       {me && game.status === 'lobby' && <section className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[1fr_auto] sm:items-center">
         <div><h2 className="font-semibold">Ready check</h2><p className="mt-1 text-sm text-muted-foreground">{allReady ? 'Everyone is ready.' : `${active.filter(member => member.is_ready).length} of ${active.length} players ready.`} {isHost ? 'Start when the lobby meets the player and role requirements.' : 'Mark yourself ready when you are set.'}</p></div>
