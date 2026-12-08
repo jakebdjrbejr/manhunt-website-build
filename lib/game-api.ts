@@ -3,8 +3,19 @@
 import { createClient } from '@/lib/supabase/client'
 import type { Game, GameCatch, GameMember } from '@/lib/types'
 
+export interface ChallengeRound {
+  id: string
+  mini_game: string
+  status: 'open' | 'closed'
+  public_prompt: Record<string, unknown>
+  created_at: string
+  closed_at: string | null
+  results: { userId: string; username: string; score: number; solved: boolean; attempts: number }[]
+  my_abilities: string[]
+}
+
 const GAME_COLUMNS =
-  'id, code, name, description, host_id, min_players, max_players, hunter_count, duration_minutes, hunter_selection, is_public, rules, center_lat, center_lng, radius_m, status, player_count, winner, end_reason, started_at, ends_at, ended_at, created_at, host:profiles(username, avatar_url)'
+  'id, code, name, description, host_id, min_players, max_players, hunter_count, duration_minutes, hunter_selection, is_public, rules, center_lat, center_lng, radius_m, status, player_count, winner, end_reason, started_at, ends_at, ended_at, created_at, feature_settings, host:profiles(username, avatar_url)'
 
 export { GAME_COLUMNS }
 
@@ -120,4 +131,13 @@ export const gameApi = {
       .insert({ reported_user_id: reportedUserId, game_id: gameId, reason, details })
     if (error) throw new Error(error.message)
   },
+  getChallenges: (gameId: string) =>
+    rpc<{ rounds: ChallengeRound[] }>('get_game_challenges', { p_game: gameId }),
+  startChallenge: (gameId: string, miniGame: string) =>
+    rpc('start_challenge_round', { p_game: gameId, p_mini_game: miniGame }),
+  submitChallenge: (roundId: string, answer: Record<string, unknown>) =>
+    rpc<{ score: number; solved: boolean; feedback: string; attempts: number }>('submit_challenge_answer', { p_round: roundId, p_answer: answer }),
+  closeChallenge: (roundId: string) => rpc('close_challenge_round', { p_round: roundId }),
+  useChallengeAbility: (roundId: string, ability: string) =>
+    rpc<{ ability: string; effect: string; remaining: number }>('use_challenge_ability', { p_round: roundId, p_ability: ability }),
 }
