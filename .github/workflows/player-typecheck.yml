@@ -1,0 +1,30 @@
+name: MANHUNT App Typechecks
+
+on:
+  push:
+    branches:
+      - build/platform-foundation
+  pull_request:
+    branches:
+      - build/platform-foundation
+
+jobs:
+  app-typechecks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Typecheck MANHUNT Player
+        run: pnpm --dir apps/main-app typecheck
+      - name: Typecheck MANHUNT DEV
+        run: pnpm --dir apps/dev-app typecheck

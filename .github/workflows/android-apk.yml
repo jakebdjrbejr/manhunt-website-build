@@ -1,0 +1,49 @@
+name: MANHUNT Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - build/platform-foundation
+    paths:
+      - 'apps/main-app/**'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.3.4
+      - name: Install workspace dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Generate native Android project
+        run: pnpm --dir apps/main-app exec expo prebuild --platform android --non-interactive
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build standalone release APK with bundled JavaScript
+        working-directory: apps/main-app/android
+        run: ./gradlew assembleRelease
+      - name: Upload MANHUNT APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MANHUNT-Android-APK
+          path: apps/main-app/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
